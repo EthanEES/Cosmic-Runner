@@ -9,12 +9,15 @@ import SimpleGUICS2Pygame.simpleguics2pygame as simplegui
 WIDTH = 1280
 HEIGHT = 720
 
-IMG = simplegui.load_image(
-    'https://www.pngfind.com/pngs/m/682-6825425_geometry-dash-icon-ball-png-download-geometry-dash.png')
-IMG_CENTRE = (447, 447)
+
+
+
+Character = simplegui.load_image(
+    'http://www.cs.rhul.ac.uk/courses/CS1830/sprites/coach_wheel-512.png')
+IMG_CENTRE = (256, 256)
 IMG_DIMS = (512, 512)
 
-STEP = 0.1
+STEP = 1
 
 # Global variables
 img_rot = 0
@@ -27,14 +30,25 @@ class Wheel:
         self.radius = 100
         self.colour = 'White'
 
+        self.image = simplegui.load_image("http://www.cs.rhul.ac.uk/courses/CS1830/sprites/coach_wheel-512.png")
+        self.image_dims = (512, 512)
+        self.image_centre = (256, 256)
+        self.dims = (self.radius, self.radius)        
+
     def draw(self, canvas):
         global img_rot
-        canvas.draw_image(IMG, IMG_CENTRE, IMG_DIMS, self.pos.get_p(), (self.radius, self.radius), img_rot)
+        canvas.draw_image(self.image, self.image_centre, self.image_dims, self.pos.get_p(), self.dims, img_rot)
+
+
+
+
+
+
 
     def update(self):
         global img_rot
+        self.pos.add(self.vel)
         self.vel.multiply(0.9)
-        print(self.on_ground())
 
     def on_ground(self):
         if self.pos.get_p()[1] < 671 and self.pos.get_p()[1] > 669:
@@ -122,12 +136,27 @@ class Interaction:
             self.wheel.vel.add(Vector(0, -50))
 
 
+class Background:
+    def __init__(self):
+        self.image = simplegui.load_image("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground.png")
+        self.image_dims = (1280, 720)
+        self.image_centre = (self.image_dims[0]/2, self.image_dims[1]/2)
+        self.dims = (WIDTH, HEIGHT)
+        self.centre = (WIDTH/2, HEIGHT/2)
+
+    def draw(self, canvas):
+        canvas.draw_image(self.image, self.image_centre, self.image_dims, self.centre, self.dims)
+        print(self.image_centre)
+
+
 kbd = Keyboard()
-wheel = Wheel(Vector(WIDTH/2, HEIGHT-40), 40)
+wheel = Wheel(Vector(WIDTH/2, HEIGHT-60), 40)
 inter = Interaction(wheel, kbd)
+bg = Background()
 
 
 def draw(canvas):
+    bg.draw(canvas)
     inter.update()
     wheel.update()
     wheel.draw(canvas)
