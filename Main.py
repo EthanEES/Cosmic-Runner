@@ -39,12 +39,6 @@ class Wheel:
         global img_rot
         canvas.draw_image(self.image, self.image_centre, self.image_dims, self.pos.get_p(), self.dims, img_rot)
 
-
-
-
-
-
-
     def update(self):
         global img_rot
         self.pos.add(self.vel)
@@ -84,9 +78,10 @@ class Keyboard:
 
 
 class Interaction:
-    def __init__(self, wheel, keyboard):
+    def __init__(self, wheel, keyboard, canvas):
         self.wheel = wheel
         self.keyboard = keyboard
+        self.backgrounds = [bg2, bg3]
 
     def update(self):
         global img_rot
@@ -135,29 +130,47 @@ class Interaction:
         elif self.keyboard.up:
             self.wheel.vel.add(Vector(0, -50))
 
+    def parallax(self, canvas):
+        if self.backgrounds[0].centre[0] + 640 <= 0:
+            self.backgrounds[0].centre = (WIDTH/2 * 3, HEIGHT/2)
+
+        if self.backgrounds[1].centre[0] + 640 <= 0:
+            self.backgrounds[1].centre = (WIDTH/2 * 3, HEIGHT/2)
+        
+
+        for i in range(0, 2):
+            self.backgrounds[i].draw(canvas)
+
+
+
+
 
 class Background:
-    def __init__(self):
-        self.image = simplegui.load_image("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground.png")
+    def __init__(self, Link, bg_num):
+        self.image = simplegui.load_image(Link)
         self.image_dims = (1280, 720)
         self.image_centre = (self.image_dims[0]/2, self.image_dims[1]/2)
         self.dims = (WIDTH, HEIGHT)
-        self.centre = (WIDTH/2, HEIGHT/2)
+        self.centre = (WIDTH/2 * bg_num, HEIGHT/2)
 
     def draw(self, canvas):
         canvas.draw_image(self.image, self.image_centre, self.image_dims, self.centre, self.dims)
-        print(self.image_centre)
-
+        self.centre = (self.centre[0] - 5, self.centre[1])
 
 kbd = Keyboard()
 wheel = Wheel(Vector(WIDTH/2, HEIGHT-60), 40)
-inter = Interaction(wheel, kbd)
-bg = Background()
+bg = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground.png", 1)
+bg2 = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground(3).png", 3)
+bg3 = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground(2).png", 5)
+
+
+inter = Interaction(wheel, kbd, bg)
 
 
 def draw(canvas):
     bg.draw(canvas)
     inter.update()
+    inter.parallax(canvas)
     wheel.update()
     wheel.draw(canvas)
 
