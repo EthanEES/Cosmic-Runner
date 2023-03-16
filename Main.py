@@ -17,7 +17,7 @@ Character = simplegui.load_image(
 IMG_CENTRE = (256, 256)
 IMG_DIMS = (512, 512)
 
-STEP = 1
+STEP = -0.075
 
 # Global variables
 img_rot = 0
@@ -30,9 +30,9 @@ class Wheel:
         self.radius = 100
         self.colour = 'White'
 
-        self.image = simplegui.load_image("http://www.cs.rhul.ac.uk/courses/CS1830/sprites/coach_wheel-512.png")
-        self.image_dims = (512, 512)
-        self.image_centre = (256, 256)
+        self.image = simplegui.load_image("https://www.iconsdb.com/icons/preview/white/square-xxl.png")
+        self.image_dims = (256, 256)
+        self.image_centre = (128, 128)
         self.dims = (self.radius, self.radius)        
 
     def draw(self, canvas):
