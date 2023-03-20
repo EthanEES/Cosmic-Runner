@@ -9,44 +9,76 @@ import SimpleGUICS2Pygame.simpleguics2pygame as simplegui
 WIDTH = 1280
 HEIGHT = 720
 
-
-
-
-Character = simplegui.load_image(
-    'http://www.cs.rhul.ac.uk/courses/CS1830/sprites/coach_wheel-512.png')
-IMG_CENTRE = (256, 256)
-IMG_DIMS = (512, 512)
-
-STEP = -0.075
-
 # Global variables
+STEP = -0.075
 img_rot = 0
+spawn_height = 470
 
+class Clock():
+    # Keeps a running value of the current tick
+    def __init__(self):
+        self.time = 0
 
-class Wheel:
+    def tick(self):
+        self.time += 1
+
+    def transition(self, frame_duration):
+
+        return True
+
+class Player:
     def __init__(self, pos, radius=100):
         self.pos = pos
         self.vel = Vector()
         self.radius = 100
         self.colour = 'White'
 
-        self.image = simplegui.load_image("https://www.iconsdb.com/icons/preview/white/square-xxl.png")
-        self.image_dims = (256, 256)
-        self.image_centre = (128, 128)
-        self.dims = (self.radius, self.radius)        
+        # Loading the image and its image dimentions
+        self.image = simplegui.load_image("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/spritesheet.png")
+        self.final_dims = (self.radius, self.radius)
+        self.dims = (482, 300)      
+
+        # Attributes for the spritesheet
+        self.Rows = 6
+        self.Columns = 10 
+        
+        self.frame_dims = ((self.dims[0]/self.Columns), (self.dims[1]/ self.Rows))
+        self.frame_center = ((self.frame_dims[0]/2), (self.frame_dims[1]/2))
+        self.frame_index = [0,5]
+
+
 
     def draw(self, canvas):
         global img_rot
-        canvas.draw_image(self.image, self.image_centre, self.image_dims, self.pos.get_p(), self.dims, img_rot)
+        canvas.draw_image(self.image, self.center_source, self.frame_dims, self.pos.get_p(), self.final_dims)
 
     def update(self):
         global img_rot
+        self.sprite_check()
         self.pos.add(self.vel)
         self.vel.multiply(0.9)
 
     def on_ground(self):
-        if self.pos.get_p()[1] < 671 and self.pos.get_p()[1] > 669:
+        if self.pos.get_p()[1] < spawn_height + 1 and self.pos.get_p()[1] > spawn_height - 1:
             return True
+        
+    def sprite_check(self):
+        if Clock.time % 5 == 0:
+            self.center_source = (((self.frame_dims[0] * self.frame_index[0]) + self.frame_center[0]), ((self.frame_dims[1] * self.frame_index[1]) + self.frame_center[1]))
+            
+
+            if self.frame_index[0] < 7:
+                self.frame_index[0] += 1
+
+            elif self.frame_index[1] == 7:
+                self.frame_index[1] = 0
+                
+            elif self.frame_index[0] == 7:
+                print(self.frame_index)
+                self.frame_index[0] = 0
+                self.frame_index[1] = 5 
+        
+        Clock.tick()
 
 
 class Keyboard:
@@ -76,59 +108,57 @@ class Keyboard:
         elif key == simplegui.KEY_MAP['down']:
             self.down = False
 
-
 class Interaction:
-    def __init__(self, wheel, keyboard, canvas):
-        self.wheel = wheel
+    def __init__(self, player, keyboard, canvas):
+        self.player = player
         self.keyboard = keyboard
         self.backgrounds = [bg2, bg3]
 
     def update(self):
         global img_rot
 
-        self.wheel.vel.add(Vector(1, 0))
         img_rot -= STEP
 
-        if self.wheel.on_ground() == True:
+        if self.player.on_ground() == True:
             self.movement()
         self.wrapping()
         self.gravity()
 
     def wrapping(self):
-        if self.wheel.pos.get_p()[0] > (WIDTH + (self.wheel.radius * 2)) or self.wheel.pos.get_p()[0] < -self.wheel.radius:
-            if self.wheel.vel.x > 0:
-                self.wheel.pos = Vector(-self.wheel.radius, self.wheel.pos.get_p()[1])
+        if self.player.pos.get_p()[0] > (WIDTH + (self.player.radius * 2)) or self.player.pos.get_p()[0] < -self.player.radius:
+            if self.player.vel.x > 0:
+                self.player.pos = Vector(-self.player.radius, self.player.pos.get_p()[1])
 
-            elif self.wheel.vel.x < 0:
-                self.wheel.pos = Vector((WIDTH + (self.wheel.radius * 2)), self.wheel.pos.get_p()[1])
+            elif self.player.vel.x < 0:
+                self.player.pos = Vector((WIDTH + (self.player.radius * 2)), self.player.pos.get_p()[1])
 
-        elif self.wheel.pos.get_p()[1] > (HEIGHT + (self.wheel.radius * 2)) or self.wheel.pos.get_p()[1] < -self.wheel.radius:
-            if self.wheel.vel.y > 0:
-                self.wheel.pos = Vector(self.wheel.pos.get_p()[0], -self.wheel.radius)
+        elif self.player.pos.get_p()[1] > (HEIGHT + (self.player.radius * 2)) or self.player.pos.get_p()[1] < -self.player.radius:
+            if self.player.vel.y > 0:
+                self.player.pos = Vector(self.player.pos.get_p()[0], -self.player.radius)
 
-            elif self.wheel.vel.y < 0:
-                self.wheel.pos = Vector(self.wheel.pos.get_p()[0], HEIGHT + (self.wheel.radius * 2))
+            elif self.player.vel.y < 0:
+                self.player.pos = Vector(self.player.pos.get_p()[0], HEIGHT + (self.player.radius * 2))
 
     def gravity(self):
 
-        if self.wheel.pos.get_p()[1] < HEIGHT - 50:
-            self.wheel.vel.add(Vector(0, 2))
+        if self.player.pos.get_p()[1] < HEIGHT - 250:
+            self.player.vel.add(Vector(0, 1))
 
-        if self.wheel.pos.get_p()[1] > HEIGHT - 50:
-            self.wheel.pos.y = 720 - 50
-            self.wheel.vel.y = 0
+        if self.player.pos.get_p()[1] > HEIGHT - 250:
+            self.player.pos.y = HEIGHT - 250
+            self.player.vel.y = 0
 
     def movement(self):
         global img_rot
 
         if self.keyboard.right:
-            self.wheel.vel.add(Vector(1, 0))
+            self.player.vel.add(Vector(1, 0))
             img_rot -= STEP
         elif self.keyboard.left:
-            self.wheel.vel.add(Vector(-1, 0))
+            self.player.vel.add(Vector(-1, 0))
             img_rot += STEP
         elif self.keyboard.up:
-            self.wheel.vel.add(Vector(0, -50))
+            self.player.vel.add(Vector(0, -30))
 
     def parallax(self, canvas):
         if self.backgrounds[0].centre[0] + 640 <= 0:
@@ -141,38 +171,35 @@ class Interaction:
         for i in range(0, 2):
             self.backgrounds[i].draw(canvas)
 
-
-
-
-
 class Background:
     def __init__(self, Link, bg_num):
         self.image = simplegui.load_image(Link)
         self.image_dims = (1280, 720)
         self.image_centre = (self.image_dims[0]/2, self.image_dims[1]/2)
-        self.dims = (WIDTH, HEIGHT)
+        self.final_dims = (WIDTH, HEIGHT)
         self.centre = (WIDTH/2 * bg_num, HEIGHT/2)
 
     def draw(self, canvas):
-        canvas.draw_image(self.image, self.image_centre, self.image_dims, self.centre, self.dims)
+        canvas.draw_image(self.image, self.image_centre, self.image_dims, self.centre, self.final_dims)
         self.centre = (self.centre[0] - 5, self.centre[1])
 
 kbd = Keyboard()
-wheel = Wheel(Vector(WIDTH/2, HEIGHT-60), 40)
+player = Player(Vector(WIDTH/2, HEIGHT - 260), 40)
 bg = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground.png", 1)
 bg2 = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground(3).png", 3)
 bg3 = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground(2).png", 5)
+Clock = Clock()
 
-
-inter = Interaction(wheel, kbd, bg)
-
+inter = Interaction(player, kbd, bg)
 
 def draw(canvas):
     bg.draw(canvas)
     inter.update()
     inter.parallax(canvas)
-    wheel.update()
-    wheel.draw(canvas)
+    player.update()
+    player.draw(canvas)
+
+    print(player.pos.y)
 
 
 frame = simplegui.create_frame('Interactions', WIDTH, HEIGHT)
@@ -181,6 +208,3 @@ frame.set_draw_handler(draw)
 frame.set_keydown_handler(kbd.keyDown)
 frame.set_keyup_handler(kbd.keyUp)
 frame.start()
-
-
-
