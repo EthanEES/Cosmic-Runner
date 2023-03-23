@@ -23,7 +23,6 @@ class Clock():
         self.time += 1
 
     def transition(self, frame_duration):
-
         return True
 
 class Player:
@@ -49,11 +48,11 @@ class Player:
 
 
     def draw(self, canvas):
-        global img_rot
+        #global img_rot
         canvas.draw_image(self.image, self.center_source, self.frame_dims, self.pos.get_p(), self.final_dims)
 
     def update(self):
-        global img_rot
+        #global img_rot
         self.sprite_check()
         self.pos.add(self.vel)
         self.vel.multiply(0.9)
@@ -65,7 +64,6 @@ class Player:
     def sprite_check(self):
         if Clock.time % 5 == 0:
             self.center_source = (((self.frame_dims[0] * self.frame_index[0]) + self.frame_center[0]), ((self.frame_dims[1] * self.frame_index[1]) + self.frame_center[1]))
-            
 
             if self.frame_index[0] < 7:
                 self.frame_index[0] += 1
@@ -114,6 +112,9 @@ class Interaction:
         self.keyboard = keyboard
         self.backgrounds = [bg2, bg3]
 
+        #Daz 23/03/2023
+        #self.floor_height = HEIGHT - 50 
+
     def update(self):
         global img_rot
 
@@ -123,6 +124,15 @@ class Interaction:
             self.movement()
         self.wrapping()
         self.gravity()
+        
+    """
+    Daz 23/03/2023
+    def draw_floor(self, canvas):
+       floor_pos = (self.player.pos.x, self.floor_height)
+       floor_width = WIDTH - self.player.pos.x
+       floor_height = 50
+    """
+
 
     def wrapping(self):
         if self.player.pos.get_p()[0] > (WIDTH + (self.player.radius * 2)) or self.player.pos.get_p()[0] < -self.player.radius:
@@ -181,10 +191,12 @@ class Background:
 
     def draw(self, canvas):
         canvas.draw_image(self.image, self.image_centre, self.image_dims, self.centre, self.final_dims)
+        #Daz
+        canvas.draw_line((0, 505), (WIDTH - 1, 505), 10, "Black")
         self.centre = (self.centre[0] - 5, self.centre[1])
 
 kbd = Keyboard()
-player = Player(Vector(WIDTH/2, HEIGHT - 260), 40)
+player = Player(Vector(WIDTH/2 - 300, HEIGHT - 260), 40)
 bg = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground.png", 1)
 bg2 = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground(3).png", 3)
 bg3 = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground(2).png", 5)
@@ -196,6 +208,8 @@ def draw(canvas):
     bg.draw(canvas)
     inter.update()
     inter.parallax(canvas)
+    #Daz
+    ##inter.draw_floor(canvas)
     player.update()
     player.draw(canvas)
 
