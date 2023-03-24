@@ -68,7 +68,7 @@ class Player:
         self.vel.multiply(0.9)
 
     def on_ground(self):
-        print(self.pos.get_p()[1])
+        #print(self.pos.get_p()[1])
         
         if self.pos.get_p()[1] < 470 + 1 and self.pos.get_p()[1] > 470 - 1 :
             return True
@@ -87,7 +87,7 @@ class Player:
                 self.frame_index[1] = 0
                 
             elif self.frame_index[0] == self.frame_amount:
-                print(self.frame_index)
+                #print(self.frame_index)
                 self.frame_index[0] = 0
                 self.frame_index[1] = self.current_animation 
         
@@ -262,8 +262,8 @@ class Interaction:
             platform.draw(canvas)
             platform.end_platform()
 
-            if platform.hit(player) == True:
-                print(self.platforms.index(platform))
+            #if platform.hit(player) == True:
+                #print(self.platforms.index(platform))
 
 class Background:
     def __init__(self, Link, bg_num):
@@ -333,10 +333,10 @@ class Obstacle:
                             self.triangleTop,
                             self.bottomRight],
                             fill_color="Red", line_color="Black", line_width=5)
-
-
    
     def update(self):
+        self.hit()
+
         self.bottomLeft[0] += self.vel[0]
         self.triangleTop[0] += self.vel[0]
         self.bottomRight[0] += self.vel[0]
@@ -346,18 +346,33 @@ class Obstacle:
             self.triangleTop = [WIDTH + self.OBSTACLE_WIDTH/2, self.y - self.OBSTACLE_HEIGHT]
             self.bottomRight = [WIDTH + self.OBSTACLE_WIDTH, self.y]
 
-kbd = Keyboard()
+    def hit(self):
+        player_x = player.pos.get_p()[0]
+        player_y = player.pos.get_p()[1]
+        leniency = 60 #70 precise
+
+        if (player_x >= self.bottomLeft[0] and player_x <= self.bottomRight[0] and player_y >= (self.y - self.OBSTACLE_HEIGHT)):
+            if (player_x - self.bottomLeft[0] <= 35) and player_y + leniency >= self.y - ((player_x - self.bottomLeft[0]) * 2):
+                return True
+            elif (player_x - self.bottomLeft[0] > 35) and player_y + leniency >= self.y - ((self.bottomRight[0] - player_x) * 2):
+                return True
+            else:
+                return False
+        else:
+            return False
+
+kbd = Keyboard() 
 Mouse = mouse()
-player = Player(Vector(WIDTH/2 -300, HEIGHT - 260), 40)
+player = Player(Vector(WIDTH/2 -300, HEIGHT - 260), 40) #340, 460
 Menu1 = Menu("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/Menu.png")
 bg = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground.png", 1)
 bg2 = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground(3).png", 3)
 bg3 = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground(2).png", 5)
 ob = Obstacle(WIDTH)
 ob2 = Obstacle(WIDTH + random.randint(220, 320))
-ob3 = Obstacle(WIDTH + random.randint(860, 960)) #540 #640
+ob3 = Obstacle(WIDTH + random.randint(860, 960))
 ob4 = Obstacle(WIDTH + random.randint(1820, 1920))  
-
+objects = [ob, ob2, ob3, ob4]
 
 p2 = Platform(505, 500, 700)
 p3 = Platform(505, 500, 700)
@@ -380,14 +395,14 @@ def draw(canvas):
         inter.platfrom_spawn(canvas)
         canvas.draw_text(f"Current time: {str(time)}s", (Vector(20, 40)).get_p(), 50, "White")
         canvas.draw_text(f"Best time: {str(time)}s*", (Vector(20, 90)).get_p(), 50, "White")
-        ob.draw(canvas)
-        ob.update()
-        ob2.draw(canvas)
-        ob2.update()
-        ob3.draw(canvas)
-        ob3.update()
-        ob4.draw(canvas)
-        ob4.update()
+        
+        for objectsElement in objects:
+            objectsElement.draw(canvas)
+            objectsElement.update()
+            
+            collisionCheck = objectsElement.hit()
+            if collisionCheck == True:
+                print("Collision")
 
 def timer_handler():
     global time
