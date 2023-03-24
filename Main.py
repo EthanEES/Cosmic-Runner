@@ -7,6 +7,8 @@ import SimpleGUICS2Pygame.simpleguics2pygame as simplegui
 WIDTH = 1280
 HEIGHT = 720
 
+
+
 # Global variables
 STEP = -0.075
 
@@ -47,7 +49,7 @@ class Player:
         self.frame_dims = ((self.dims[0]/self.Columns), (self.dims[1]/ self.Rows))
         self.frame_center = ((self.frame_dims[0]/2), (self.frame_dims[1]/2))
         self.frame_index = [0,5]
-        self.framerate = 6
+        self.framerate = 4
 
         self.current_animation = 5
         self.frame_amount = 7
@@ -263,23 +265,6 @@ class Interaction:
             if platform.hit(player) == True:
                 print(self.platforms.index(platform))
 
-
-
-    # def platform_collision(self):
-    #     for platform in self.platforms:
-    #         if round(player.pos.y - 30) < platform.y and (player.pos.x < platform.xend and player.pos.x > platform.xstart) and (player.vel.y < 0):
-    #             player.pos.y = platform.y + 40
-    #             player.vel = Vector(0, 0)
-
-    #         elif round(player.pos.y - 30) < platform.y and (player.pos.x < platform.xend and player.pos.x > platform.xstart) and (player.vel.y >= 0):
-    #             player.on_platform = True
-    #             player.vel = Vector(0, 0)
-
-    #             player.pos.y + 40 == platform.y
-            
-    #         else:
-    #             player.on_platform = False
-
 class Background:
     def __init__(self, Link, bg_num):
         self.image = simplegui.load_image(Link)
@@ -323,12 +308,42 @@ class mouse():
             if self.pos[1] > 310 and self.pos[1] < 380:
                 running = True
                 timer.start() 
+
                 sound.set_volume(0.5) 
                 sound.play()
         
         if self.pos[0] < 792 and self.pos[0] > 458: 
             if self.pos[1] > 410 and self.pos[1] < 480: 
                 frame.stop()
+
+class Obstacle:
+    def __init__(self, x, y):
+        self.OBSTACLE_WIDTH = 70
+        self.OBSTACLE_HEIGHT = 70
+        self.bottomLeft = [x, y]
+        self.triangleTop = [(x + (self.OBSTACLE_WIDTH/2)), y - self.OBSTACLE_HEIGHT]
+        self.bottomRight = [x + self.OBSTACLE_WIDTH, y]
+
+        self.vel = [-5, 0]
+   
+    def draw(self, canvas):
+        canvas.draw_polygon([self.bottomLeft,
+                            self.triangleTop,
+                            self.bottomRight],
+                            fill_color="Red", line_color="Black", line_width=5)
+
+
+   
+    def update(self):
+        self.bottomLeft[0] += self.vel[0]
+        self.triangleTop[0] += self.vel[0]
+        self.bottomRight[0] += self.vel[0]
+       
+        if self.bottomRight[0] < -5:
+            self.bottomLeft = self.bottomLeft
+            self.triangleTop = self.triangleTop
+            self.bottomRight = self.bottomRight
+
 
 kbd = Keyboard()
 Mouse = mouse()
@@ -337,6 +352,9 @@ Menu1 = Menu("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/Menu.png")
 bg = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground.png", 1)
 bg2 = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground(3).png", 3)
 bg3 = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground(2).png", 5)
+ob = Obstacle(WIDTH, 505)
+ob2 = Obstacle(WIDTH + random.randint(100, 200), 505)
+
 p2 = Platform(505, 500, 700)
 p3 = Platform(505, 500, 700)
 p4 = Platform(505, 500, 700)
@@ -347,10 +365,9 @@ inter = Interaction(player, kbd, bg, [p2, p3, p4])
 def draw(canvas):
     if running == False:
         Menu1.draw(canvas)
+
     elif running == True:
         
-        
-
         bg.draw(canvas)
         inter.update()
         inter.parallax(canvas)
@@ -359,6 +376,11 @@ def draw(canvas):
         inter.platfrom_spawn(canvas)
         canvas.draw_text(f"Current time: {str(time)}s", (Vector(20, 40)).get_p(), 50, "White")
         canvas.draw_text(f"Best time: {str(time)}s*", (Vector(20, 90)).get_p(), 50, "White")
+        ob.draw(canvas)
+        ob.update()
+        ob2.draw(canvas)
+        ob2.update()
+
 def timer_handler():
     global time
 
