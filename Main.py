@@ -157,9 +157,9 @@ class Keyboard:
         self.down = False
 
     def keyDown(self, key):
-        if key == simplegui.KEY_MAP['right']:
+        if key == simplegui.KEY_MAP['right'] or key == simplegui.KEY_MAP['d']:
             self.right = True
-        elif key == simplegui.KEY_MAP['left']:
+        elif key == simplegui.KEY_MAP['left'] or key == simplegui.KEY_MAP['a']:
             self.left = True
         elif key == simplegui.KEY_MAP['space']:
             self.up = True
@@ -167,9 +167,9 @@ class Keyboard:
             self.down = True
 
     def keyUp(self, key):
-        if key == simplegui.KEY_MAP['right']:
+        if key == simplegui.KEY_MAP['right'] or key == simplegui.KEY_MAP['d']:
             self.right = False
-        elif key == simplegui.KEY_MAP['left']:
+        elif key == simplegui.KEY_MAP['left'] or key == simplegui.KEY_MAP['a']:
             self.left = False
         elif key == simplegui.KEY_MAP['space']:
             self.up = False
@@ -186,8 +186,8 @@ class Interaction:
     def update(self):
         global img_rot
 
+        global on_platform
         on_platform = False
-
 
 
         self.wrapping()
@@ -197,8 +197,8 @@ class Interaction:
             platform.interact_player(player)
             
 
-        if on_platform == True or player.on_ground() == True:
-            self.movement()
+       
+        self.movement()
 
         if on_platform != True:
             self.gravity()
@@ -238,7 +238,7 @@ class Interaction:
         elif self.keyboard.left:
             self.player.vel.add(Vector(-1, 0))
             img_rot += STEP
-        elif self.keyboard.up:
+        elif self.keyboard.up and (on_platform == True or player.on_ground() == True):
             self.player.vel.add(Vector(0, -30))
             player.recently_jumped = True
 
