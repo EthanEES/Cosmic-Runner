@@ -8,6 +8,11 @@ import SimpleGUICS2Pygame.simpleguics2pygame as simplegui
 
 WIDTH = 1280
 HEIGHT = 720
+OBSTACLE_WIDTH = 70
+OBSTACLE_HEIGHT = 70
+BOTTOM_LEFT = [WIDTH, 505]
+TRIANGLE_TOP = [((WIDTH + WIDTH + OBSTACLE_WIDTH)/2), 505 - OBSTACLE_HEIGHT]
+BOTTOM_RIGHT = [WIDTH + OBSTACLE_WIDTH, 505]
 
 # Global variables
 STEP = -0.075
@@ -45,8 +50,6 @@ class Player:
         self.frame_center = ((self.frame_dims[0]/2), (self.frame_dims[1]/2))
         self.frame_index = [0,5]
 
-
-
     def draw(self, canvas):
         #global img_rot
         canvas.draw_image(self.image, self.center_source, self.frame_dims, self.pos.get_p(), self.final_dims)
@@ -77,7 +80,6 @@ class Player:
                 self.frame_index[1] = 5 
         
         Clock.tick()
-
 
 class Keyboard:
     def __init__(self):
@@ -181,6 +183,37 @@ class Interaction:
         for i in range(0, 2):
             self.backgrounds[i].draw(canvas)
 
+class Obstacle:
+    def __init__(self, bottomLeftArg, triangleTopArg, bottomRightArg):
+        self.bottomLeft = bottomLeftArg
+        self.triangleTop = triangleTopArg
+        self.bottomRight = bottomRightArg
+
+        self.vel = [-5, 0]
+    
+    def draw(self, canvas):
+        canvas.draw_polygon([self.bottomLeft, 
+                            self.triangleTop,
+                            self.bottomRight], 
+                            fill_color="Red", line_color="Black", line_width=5)
+
+        """
+        canvas.draw_polygon([(self.pos[0], self.pos[1] + OBSTACLE_HEIGHT),
+                             (self.pos[0] + OBSTACLE_WIDTH, self.pos[1] + OBSTACLE_HEIGHT),
+                             (self.pos[0] + OBSTACLE_WIDTH/2, self.pos[1])],
+                            1, 'White', 'White')
+        """
+    
+    def update(self):
+        self.bottomLeft[0] += self.vel[0]
+        self.triangleTop[0] += self.vel[0]
+        self.bottomRight[0] += self.vel[0]
+        
+        if self.bottomRight[0] < -5:
+            self.bottomLeft = BOTTOM_LEFT
+            self.triangleTop = TRIANGLE_TOP
+            self.bottomRight = BOTTOM_RIGHT
+
 class Background:
     def __init__(self, Link, bg_num):
         self.image = simplegui.load_image(Link)
@@ -191,7 +224,6 @@ class Background:
 
     def draw(self, canvas):
         canvas.draw_image(self.image, self.image_centre, self.image_dims, self.centre, self.final_dims)
-        #Daz
         canvas.draw_line((0, 505), (WIDTH - 1, 505), 10, "Black")
         self.centre = (self.centre[0] - 5, self.centre[1])
 
@@ -200,6 +232,9 @@ player = Player(Vector(WIDTH/2 - 300, HEIGHT - 260), 40)
 bg = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground.png", 1)
 bg2 = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground(3).png", 3)
 bg3 = Background("https://www.cs.rhul.ac.uk/home/zlac231/CS1821-Game/SpaceBackground(2).png", 5)
+ob = Obstacle(BOTTOM_LEFT, TRIANGLE_TOP, BOTTOM_RIGHT)
+#ob2 = Obstacle()
+
 Clock = Clock()
 
 inter = Interaction(player, kbd, bg)
@@ -208,10 +243,12 @@ def draw(canvas):
     bg.draw(canvas)
     inter.update()
     inter.parallax(canvas)
-    #Daz
-    ##inter.draw_floor(canvas)
     player.update()
     player.draw(canvas)
+    ob.draw(canvas)
+    #ob2.draw(canvas)
+    ob.update()
+    #ob2.update()
 
     print(player.pos.y)
 
